@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forever • Areeba & Saeed 💌</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/heart-favicon.svg" />
+  <script>
+    if (sessionStorage.getItem("love_unlocked") !== "true") {
+      window.location.replace("index.html");
+    }
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/forever.css" />
+  <link rel="stylesheet" href="assets/css/animations.css" />
+  <link rel="stylesheet" href="assets/css/responsive.css" />
+</head>
+<body>
+  <div id="hearts-container"></div>
+  <div id="confetti-container"></div>
+
+  <header class="navbar">
+    <a href="index.html" class="nav-brand">Areeba &amp; Saeed ❤️</a>
+    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="meri cutie pie">Our Journey</a></li>
+      <li><a href="proposal.html" class="nav-highlight">Proposal</a></li>
+      <li><a href="special-days.html">Special Days</a></li>
+      <li><a href="memories.html">Memories</a></li>
+      <li><a href="reasons.html">Why You</a></li>
+      <li><a href="open-when.html">Open When</a></li>
+      <li><a href="quiz.html">Love Quiz</a></li>
+      <li><a href="dreams.html">Dreams</a></li>
+      <li><a href="forever.html" class="active">Forever</a></li>
+      <li><button type="button" class="lock-btn" id="lockBtn">Lock 🔒</button></li>
+    </ul>
+  </header>
+
+  <main class="page-main">
+    <section class="section-header">
+      <span class="section-tag">Forever &amp; Always</span>
+      <h1>My Sealed Letter &amp; Playlist</h1>
+      <p>Envelope par tap karke mera dil se likha hua letter kholo aur saath mein hamare songs suno 💌</p>
+    </section>
+
+    <section class="forever-layout">
+      <div class="glass-card envelope-stage">
+        <div class="envelope-wrapper" id="envelopeWrapper" role="button" tabindex="0" aria-label="Open sealed letter">
+          <div class="envelope-box">
+            <div class="envelope-flap"></div>
+            <div class="wax-seal">💌</div>
+            <span class="envelope-prompt">Tap to Open My Heart</span>
+          </div>
+
+          <article class="letter-sheet">
+            <h2>Meri Dearest Areeba,</h2>
+            <p>
+              Mujhe aaj bhi woh pal bilkul waise hi yaad hai — <strong>05 May 2023, shaam ke 5:50 PM</strong>.
+              Tab sirf hamari friendship shuru hui thi aur sach kahoon toh andaza bhi nahi tha ki yeh ek mulaqat
+              meri poori zindagi ka sabse khoobsurat hissa ban jayegi.
+            </p>
+            <p>
+              Aur phir sirf 9 din baad, <strong>14 May 2023, subah 11:34 AM</strong> — woh ek lamha jab maine apne
+              dil ki baat tumhare saamne rakh di. Aaj jab peeche mudkar dekhta hoon, toh lagta hai meri zindagi ka
+              sabse sahi aur pyaara faisla wahi tha.
+            </p>
+            <p>
+              In saare dino mein sirf khushiyan nahi, chhoti-moti nok-jhok, thode gusse, late-night baatein aur
+              bina wajah hasna sab shamil hai — aur mujhe tumhare saath ka har ek mood pasand hai. Thank you meri
+              zindagi mein sukoon banne ke liye, har mushkil mein mera haath thaamne ke liye, aur mujhe mere sabse
+              ache roop mein samajhne ke liye.
+            </p>
+            <p>
+              Main yeh nahi kehta ki main bilkul perfect hoon, par ek vaada pakka karta hoon: chahe koi bhi haal ho,
+              koi bhi din ho — main hamesha tumhe hi choose karunga. Yeh sirf ek website nahi, mera chhota sa
+              reminder hai ki tum mere liye kitni keemti ho. Abhi toh bas shuruat hai, poori zindagi saath banani hai.
+            </p>
+            <p>Happy Always, meri <strong>Junnuuu</strong>.</p>
+            <div class="letter-sign">Tumhara Saeed ❤️</div>
+          </article>
+        </div>
+      </div>
+
+      <div class="glass-card player-card">
+        <div class="now-playing-badge">🎵 Our MP3 Playlist</div>
+        <h3 class="song-title" id="songTitle">Loading Song...</h3>
+        <p class="song-artist" id="songArtist">Areeba &amp; Saeed</p>
+        <audio id="foreverAudio" controls class="forever-audio"></audio>
+        <ul class="playlist" id="playlist"></ul>
+        <p class="audio-status" id="audioStatus"></p>
+      </div>
+    </section>
+
+    <section class="glass-card cinematic-ending">
+      <span class="section-tag">To Be Continued...</span>
+      <h2>You &amp; Me. Always. ❤️</h2>
+      <p>
+        Chahe kitne bhi saal aur din counter par badh jayein, meri sabse favourite jagah
+        hamesha tumhare paas hi rahegi.
+      </p>
+      <a href="index.html" class="btn btn-primary">Back to Home ✨</a>
+    </section>
+  </main>
+
+  <div class="music-pill hidden" id="musicPill">
+    <div class="eq-bars paused" id="eqBars">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="pill-info">
+      <span class="pill-title" id="pillTitle">Our Song</span>
+      <span class="pill-artist" id="pillArtist">Loading...</span>
+    </div>
+    <div class="pill-controls">
+      <button type="button" class="pill-btn" id="pillPlayPause" aria-label="Play or Pause">▶</button>
+      <button type="button" class="pill-btn" id="pillNext" aria-label="Next Random Song">⏭</button>
+    </div>
+  </div>
+  <audio id="bgAudio" preload="auto"></audio>
+
+  <footer class="footer">
+    Made with <span>❤️</span> • Tumhara Saeed
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/music-player.js"></script>
+  <script src="assets/js/celebrations.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/forever.js"></script>
+</body>
+</html>

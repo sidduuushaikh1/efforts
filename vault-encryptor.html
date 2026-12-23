@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AES-256 Flat Photo Encryptor (Offline PC Tool)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(circle at 30% 15%, #1d0c2e 0%, #07030d 72%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 620px;
+      width: 100%;
+      padding: 32px 28px;
+      border-radius: 26px;
+      background: rgba(15, 8, 24, 0.88);
+      border: 1.5px solid rgba(192, 132, 252, 0.42);
+      box-shadow: 0 0 40px rgba(147, 51, 234, 0.25);
+    }
+    .tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: #7dd3fc;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    .sub { color: #cdb8dc; font-size: 0.9rem; margin: 0 0 22px; line-height: 1.5; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: #f2c98a;
+      font-weight: 600;
+      margin: 14px 0 6px;
+    }
+    select, input[type="text"], input[type="password"], input[type="file"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      background: rgba(6, 3, 12, 0.88);
+      color: #fff;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #00e5ff; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .btn {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ff2e88, #9333ea, #00c8ff);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(147, 51, 234, 0.42);
+    }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .log {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.85rem;
+      color: #86efac;
+      min-height: 48px;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+    .warn {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: #fda4af;
+      line-height: 1.45;
+    }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="tag">🔐 Military-Grade AES-256-GCM + PBKDF2</span>
+    <h1>Flat Photo Vault Encryptor</h1>
+    <p class="sub">
+      Har flat ki alag photos aur alag password se asli <code>.enc</code> files banao. Password kahin save nahi hota — sirf sahi password par hi browser RAM mein photos decrypt hongi.
+    </p>
+
+    <div class="row">
+      <div>
+        <label for="flatId">Select Flat</label>
+        <select id="flatId">
+          <option value="flat-101">Floor 1 — Flat 101</option>
+          <option value="flat-102">Floor 1 — Flat 102</option>
+          <option value="flat-201">Floor 2 — Flat 201</option>
+          <option value="flat-202">Floor 2 — Flat 202</option>
+          <option value="flat-301">Floor 3 — Flat 301</option>
+          <option value="flat-302">Floor 3 — Flat 302</option>
+        </select>
+      </div>
+      <div>
+        <label for="flatTitle">Flat Room Title (Inside Vault)</label>
+        <input type="text" id="flatTitle" value="Our Secret Memories ✨" placeholder="e.g. Date Night Photos" />
+      </div>
+    </div>
+
+    <label for="flatPass">Is Flat Ka Secret Password</label>
+    <input type="password" id="flatPass" placeholder="Strong secret password for this flat..." />
+
+    <label for="photoFiles">Select Unlimited Photos (JPG / PNG / WEBP)</label>
+    <input type="file" id="photoFiles" accept="image/*" multiple />
+
+    <button type="button" class="btn" id="encryptBtn">Encrypt &amp; Download Flat ZIP 🔐</button>
+
+    <div class="log" id="statusLog">Ready — Flat select karo, password daalo, aur photos choose karo.</div>
+    <p class="warn">
+      ⚠️ Note: Is <code>vault-encryptor.html</code> file ko sirf apne PC par rakho (GitHub par upload mat karna). Download hone wali ZIP ko extract karke <code>assets/vault/&lt;flat-id&gt;/</code> mein daal dena.
+    </p>
+  </div>
+
+  <script>
+    const MAGIC = new Uint8Array([0x41, 0x53, 0x56, 0x31]); // "ASV1"
+    const PBKDF2_ITERS = 120000;
+
+    async function deriveKey(password, salt) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: PBKDF2_ITERS, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt"]
+      );
+    }
+
+    async function encryptBuffer(plainUint8, key, salt) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plainUint8);
+      const cipherBytes = new Uint8Array(cipherBuf);
+      const out = new Uint8Array(4 + 16 + 12 + cipherBytes.length);
+      out.set(MAGIC, 0);
+      out.set(salt, 4);
+      out.set(iv, 20);
+      out.set(cipherBytes, 32);
+      return out;
+    }
+
+    // Pure-JS Zero-Dependency ZIP Builder (STORE mode)
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      }
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZip(entries) {
+      const te = new TextEncoder();
+      const localParts = [];
+      const cdParts = [];
+      let offset = 0;
+
+      for (const entry of entries) {
+        const nameBytes = te.encode(entry.name);
+        const data = entry.data;
+        const crc = crc32(data);
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lhv = new DataView(lh.buffer);
+        lhv.setUint32(0, 0x04034b50, true);
+        lhv.setUint16(4, 20, true);
+        lhv.setUint16(6, 0, true);
+        lhv.setUint16(8, 0, true);
+        lhv.setUint16(10, 0, true);
+        lhv.setUint16(12, 0, true);
+        lhv.setUint32(14, crc, true);
+        lhv.setUint32(18, data.length, true);
+        lhv.setUint32(22, data.length, true);
+        lhv.setUint16(26, nameBytes.length, true);
+        lhv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+
+        localParts.push(lh, data);
+
+        const cd = new Uint8Array(46 + nameBytes.length);
+        const cdv = new DataView(cd.buffer);
+        cdv.setUint32(0, 0x02014b50, true);
+        cdv.setUint16(4, 20, true);
+        cdv.setUint16(6, 20, true);
+        cdv.setUint16(8, 0, true);
+        cdv.setUint16(10, 0, true);
+        cdv.setUint16(12, 0, true);
+        cdv.setUint16(14, 0, true);
+        cdv.setUint32(16, crc, true);
+        cdv.setUint32(20, data.length, true);
+        cdv.setUint32(24, data.length, true);
+        cdv.setUint16(28, nameBytes.length, true);
+        cdv.setUint16(30, 0, true);
+        cdv.setUint16(32, 0, true);
+        cdv.setUint16(34, 0, true);
+        cdv.setUint16(36, 0, true);
+        cdv.setUint32(38, 0, true);
+        cdv.setUint32(42, offset, true);
+        cd.set(nameBytes, 46);
+
+        cdParts.push(cd);
+        offset += lh.length + data.length;
+      }
+
+      const cdSize = cdParts.reduce((s, a) => s + a.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...cdParts, eocd], { type: "application/zip" });
+    }
+
+    const encryptBtn = document.getElementById("encryptBtn");
+    const logEl = document.getElementById("statusLog");
+
+    encryptBtn.addEventListener("click", async () => {
+      const flatId = document.getElementById("flatId").value;
+      const flatTitle = document.getElementById("flatTitle").value.trim() || "Secret Memories ✨";
+      const password = document.getElementById("flatPass").value.trim();
+      const files = Array.from(document.getElementById("photoFiles").files || []);
+
+      if (!password) {
+        logEl.style.color = "#fda4af";
+        logEl.textContent = "Pehle is flat ka password daalo!";
+        return;
+      }
+      if (!files.length) {
+        logEl.style.color = "#fda4af";
+        logEl.textContent = "Kam se kam 1 photo select karo!";
+        return;
+      }
+
+      encryptBtn.disabled = true;
+      logEl.style.color = "#7dd3fc";
+      logEl.textContent = `🔐 Generating AES-256 key (PBKDF2 ${PBKDF2_ITERS} rounds)...`;
+
+      try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const key = await deriveKey(password, salt);
+        const zipEntries = [];
+        const metaPhotos = [];
+
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const num = i + 1;
+          logEl.textContent = `Encrypting photo ${num} of ${files.length}: ${f.name}...`;
+          const rawBuf = new Uint8Array(await f.arrayBuffer());
+          const encBytes = await encryptBuffer(rawBuf, key, salt);
+          const encName = `${num}.enc`;
+          zipEntries.push({ name: encName, data: encBytes });
+
+          const cleanTitle = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+          metaPhotos.push({
+            file: encName,
+            mime: f.type || "image/jpeg",
+            title: cleanTitle || `Secret Memory #${String(num).padStart(2, "0")}`,
+            date: `Vault #${String(num).padStart(2, "0")}`
+          });
+        }
+
+        const metaObj = { flatId, flatTitle, photos: metaPhotos };
+        const metaBytes = new TextEncoder().encode(JSON.stringify(metaObj));
+        const encMeta = await encryptBuffer(metaBytes, key, salt);
+        zipEntries.unshift({ name: "meta.enc", data: encMeta });
+
+        const zipBlob = buildZip(zipEntries);
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${flatId}.zip`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        logEl.style.color = "#86efac";
+        logEl.textContent =
+          `✅ Done! ${files.length} photos + meta.enc encrypt ho gayi!\n` +
+          `📂 Ab ${flatId}.zip ko extract karke "assets/vault/${flatId}/" folder mein daal do.`;
+      } catch (err) {
+        logEl.style.color = "#fda4af";
+        logEl.textContent = "Error: " + err.message;
+      } finally {
+        encryptBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
