@@ -1,3 +1,40 @@
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+img,
+canvas,
+video,
+svg {
+  max-width: 100%;
+}
+
+/* Side-landscape compact music player */
+#musicPill {
+  position: fixed;
+  right: 12px;
+  bottom: 14px;
+  left: auto;
+  transform: none;
+  width: auto;
+  max-width: 268px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  z-index: 9999;
+}
+
+#musicPill #pillArtist,
+#musicPill .pill-artist {
+  display: none;
+}
+
 @media (max-width: 1080px) {
   .menu-toggle {
     display: block;
@@ -39,11 +76,47 @@
   .proposal-counter-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  #buildingStage,
+  #buildingCanvas {
+    width: 100%;
+    height: 60vh;
+    min-height: 340px;
+  }
+
+  #floorHudRail {
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%) scale(0.9);
+  }
+
+  #flatDoorsRow {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 8px 72px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  #musicPill {
+    right: 10px;
+    bottom: 10px;
+    left: auto;
+    max-width: 230px;
+    padding: 5px 9px;
+  }
+
+  #buildingStage,
+  #buildingCanvas {
+    height: 74vh;
+    min-height: 230px;
+  }
 }
 
 @media (max-width: 520px) {
   .page-main {
-    padding: 96px 5% 60px;
+    padding: 88px 4% 84px;
   }
 
   .login-card {
@@ -55,7 +128,13 @@
   }
 
   .pill-info {
-    min-width: 96px;
-    max-width: 132px;
+    min-width: 92px;
+    max-width: 126px;
+  }
+
+  .flat-door-chip {
+    min-width: 118px;
+    padding: 8px 10px;
+    font-size: 0.84rem;
   }
 }
